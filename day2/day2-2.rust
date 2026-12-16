@@ -1,0 +1,52 @@
+include!("../util/io.rust");
+
+fn main() {
+    let lines = read_lines("day2-input.txt");
+    let instruction = &lines[0];
+    println!("{}", solve(instruction));
+}
+
+fn solve(instruction: &str) -> i64 {
+    let colors: Vec<char> = "roygbv".chars().collect();
+    let len = colors.len();
+
+    let mut bank = vec![0usize; len];
+    for ch in instruction.chars() {
+        if let Some(idx) = colors.iter().position(|&c| c == ch) {
+            bank[idx] += 1;
+        }
+    }
+
+    let mut current = 0usize;
+    let mut total = 0i64;
+
+    while bank.iter().any(|&count| count > 0) {
+        let mut best_color = 0usize;
+        let mut best_dist = 0usize;
+        for c in 0..len {
+            if bank[c] == 0 {
+                continue;
+            }
+            let d = forward_dist(current, c, len);
+            if d > best_dist {
+                best_dist = d;
+                best_color = c;
+            }
+        }
+
+        total += best_dist as i64;
+        bank[best_color] -= 1;
+        current = best_color;
+    }
+
+    total
+}
+
+fn forward_dist(from: usize, to: usize, len: usize) -> usize {
+    let d = (to + len - from) % len;
+    if d == 0 {
+        len
+    } else {
+        d
+    }
+}

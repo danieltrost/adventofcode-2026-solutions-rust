@@ -1,0 +1,31 @@
+include!("../util/io.rust");
+
+fn main() {
+    let lines = read_lines("day2-input.txt");
+    let instruction = &lines[0];
+    println!("{}", solve(instruction));
+}
+
+fn solve(instruction: &str) -> i64 {
+    let colors: Vec<char> = "roygbv".chars().collect();
+    let len = colors.len() as i64;
+    let mut count: i64 = 0;
+    let mut last = colors[0];
+
+    for step in instruction.chars() {
+        let cur = colors.iter().position(|&c| c == last).unwrap() as i64;
+        let new = colors.iter().position(|&c| c == step).unwrap() as i64;
+
+        if new > cur {
+            count += new - cur;
+        } else if new < cur {
+            count += len - cur + new;
+        } else {
+            count += len;
+        }
+
+        last = step;
+    }
+
+    count
+}
