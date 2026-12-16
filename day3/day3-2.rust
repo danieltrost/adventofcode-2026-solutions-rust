@@ -1,0 +1,56 @@
+use std::collections::HashSet;
+
+include!("../util/io.rust");
+
+fn main() {
+    let lines = read_lines("day3-input.txt");
+    let grid: Vec<Vec<char>> = lines.iter().map(|line| line.chars().collect()).collect();
+    println!("{}", solve(&grid));
+}
+
+fn solve(grid: &[Vec<char>]) -> i64 {
+    let num_rows = grid.len();
+    if num_rows == 0 {
+        return 0;
+    }
+
+    let mut trees: HashSet<(usize, usize)> = HashSet::new();
+    for r in 0..num_rows {
+        for c in 0..grid[r].len() {
+            if grid[r][c] == '#' {
+                trees.insert((r, c));
+            }
+        }
+    }
+
+    let mut squares: HashSet<Vec<(i64, i64)>> = HashSet::new();
+
+    for &(p0r, p0c) in &trees {
+        for &(p1r, p1c) in &trees {
+            if (p0r, p0c) == (p1r, p1c) {
+                continue;
+            }
+
+            let dr = p1r as i64 - p0r as i64;
+            let dc = p1c as i64 - p0c as i64;
+
+            let p2 = (p0r as i64 + dc, p0c as i64 - dr);
+            let p3 = (p1r as i64 + dc, p1c as i64 - dr);
+
+            if trees.contains(&(p2.0 as usize, p2.1 as usize))
+                && trees.contains(&(p3.0 as usize, p3.1 as usize))
+            {
+                let mut pts: Vec<(i64, i64)> = vec![
+                    (p0r as i64, p0c as i64),
+                    (p1r as i64, p1c as i64),
+                    p2,
+                    p3,
+                ];
+                pts.sort_unstable();
+                squares.insert(pts);
+            }
+        }
+    }
+
+    squares.len() as i64
+}
