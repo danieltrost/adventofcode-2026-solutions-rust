@@ -1,0 +1,12 @@
+# Compiled binaries (rustc output)
+day*/day*-1
+day*/day*-2
+
+# Common Rust build artifacts
+target/
+Cargo.lock
+
+# Editor / OS noise
+.DS_Store
+.idea/
+.vscode/

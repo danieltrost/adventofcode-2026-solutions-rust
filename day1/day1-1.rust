@@ -1,0 +1,24 @@
+use std::collections::HashMap;
+
+include!("../util/io.rust");
+
+fn main() {
+    let numbers = read_numbers("day1-input.txt");
+    println!("{}", solve(&numbers));
+}
+
+fn solve(numbers: &[i64]) -> i64 {
+    let mut counts: HashMap<i64, usize> = HashMap::new();
+    for &number in numbers {
+        *counts.entry(number).or_insert(0) += 1;
+    }
+
+    let mut ranked: Vec<(i64, usize)> = counts.into_iter().collect();
+    ranked.sort_by(|a, b| b.1.cmp(&a.1).then(b.0.cmp(&a.0)));
+
+    ranked
+        .into_iter()
+        .take(3)
+        .map(|(number, _count)| number)
+        .product()
+}
