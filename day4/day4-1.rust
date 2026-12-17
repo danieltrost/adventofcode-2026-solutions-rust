@@ -1,0 +1,48 @@
+include!("../util/io.rust");
+
+fn main() {
+    let lines = read_lines("day4-input.txt");
+    println!("{}", solve(&lines));
+}
+
+fn solve(lines: &[String]) -> i64 {
+    let mut total = 0i64;
+    for line in lines {
+        total += smallest_period(line);
+    }
+    total
+}
+
+fn smallest_period(barcode: &str) -> i64 {
+    let chars: Vec<char> = barcode.chars().collect();
+    let n = chars.len();
+    for l in 1..=n {
+        let mut ok = true;
+        for r in 0..l {
+            let mut known: Option<char> = None;
+            let mut i = r;
+            while i < n {
+                let c = chars[i];
+                if c != '?' {
+                    match known {
+                        None => known = Some(c),
+                        Some(k) => {
+                            if k != c {
+                                ok = false;
+                                break;
+                            }
+                        }
+                    }
+                }
+                i += l;
+            }
+            if !ok {
+                break;
+            }
+        }
+        if ok {
+            return l as i64;
+        }
+    }
+    n as i64
+}
