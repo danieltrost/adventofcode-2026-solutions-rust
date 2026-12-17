@@ -1,0 +1,56 @@
+use std::collections::HashSet;
+
+include!("../util/io.rust");
+
+fn main() {
+    let raw = read_input("day5-input.txt");
+    let buttons: Vec<String> = raw
+        .split_whitespace()
+        .map(|s| s.trim_start_matches('[').trim_end_matches(']').to_string())
+        .collect();
+
+    let mut set: HashSet<i64> = HashSet::new();
+    for a in &buttons {
+        for b in &buttons {
+            for c in &buttons {
+                let mut v = 0i64;
+                v = apply(v, a);
+                v = apply(v, b);
+                v = apply(v, c);
+                set.insert(v);
+            }
+        }
+    }
+    let sum: i64 = set.iter().sum();
+    println!("{}", sum);
+}
+
+fn apply(v: i64, op: &str) -> i64 {
+    if !op.is_empty() && op.chars().all(|c| c.is_ascii_digit()) {
+        let num: i64 = op.parse().unwrap();
+        return v * 10i64.pow(op.len() as u32) + num;
+    }
+    if let Some(rest) = op.strip_prefix('*') {
+        return v * rest.parse::<i64>().unwrap();
+    }
+    if let Some(rest) = op.strip_prefix('/') {
+        return v / rest.parse::<i64>().unwrap();
+    }
+    if let Some((a, b)) = op.split_once("->") {
+        let from = a.chars().next().unwrap();
+        let to = b.chars().next().unwrap();
+        let s = v
+            .to_string()
+            .chars()
+            .map(|c| if c == from { to } else { c })
+            .collect::<String>();
+        return s.parse().unwrap();
+    }
+    if op == "oct" {
+        return format!("{:o}", v).parse().unwrap();
+    }
+    if op == "bksp" {
+        return v / 10;
+    }
+    panic!("unknown op {}", op)
+}
